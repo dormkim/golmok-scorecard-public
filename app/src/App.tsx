@@ -40,7 +40,7 @@ function summary(n: Night) {
   return verdict(n, 'population') + ' · ' + verdict(n, 'payment')
 }
 function nightRatio(n: Night, key: 'population' | 'payment') {
-  // 밤 라벨이 «비교할 밤 부족»이어도 판정이 난 지표의 배수는 그대로 보여 준다(감사 12/14: «참고»가 멀쩡한 지표에만 붙었다)
+  // 밤 라벨이 «비교할 밤 부족»이어도 판정이 난 지표의 배수는 그대로 보여 준다(«참고»가 멀쩡한 지표에만 붙는 일을 막는다)
   return ratio(n.metrics[key].ratio)
 }
 function direction(status: string) {
@@ -69,7 +69,7 @@ function Home({date}: {date: string}) {
       </a></li>)}</ul></>
   }
   const candidates = rows.filter(({n}) => n.label === '사람만 온 밤(다음 행사 후보)')
-  // 사람·결제 모두 판정(오름·비슷·내림)이 난 곳만 분모로 센다(change-verifier 12/16: 판정 0곳인 밤에 «24곳 중 0»으로 읽혔다)
+  // 사람·결제 모두 판정(오름·비슷·내림)이 난 곳만 분모로 센다(판정 0곳인 밤이 «24곳 중 0»으로 읽히지 않게)
   const tally = (key: 'population' | 'payment') => {
     const judged = rows.filter(({n}) => ['오름','비슷','내림'].includes(n.metrics[key].status))
     return {up: judged.filter(({n}) => n.metrics[key].status === '오름').length, judged: judged.length}

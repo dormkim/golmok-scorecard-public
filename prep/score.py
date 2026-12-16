@@ -34,7 +34,7 @@ def compare(value, reference):
 
 
 def shown_ratio(raw, low, high):
-    """판정은 반올림 전 값으로 한다(12/16 레드팀: 1.1981이 1.20으로 보여 «오름»이 됨).
+    """판정은 반올림 전 값으로 한다(1.1981이 1.20으로 보여 «오름»이 되는 일을 막는다).
     화면 값은 소수 둘째 자리, 반올림하면 판정과 어긋나 보일 때만 자리를 늘린다."""
     for digits in range(2, 7):
         shown = round(raw, digits)
