@@ -144,3 +144,5 @@ h1,.big{font-size:var(--fs-4)}h2{font-size:var(--fs-3)}
 .row .v small{display:block;font-size:var(--fs-1);color:var(--muted);white-space:nowrap}
 .row .v .up{color:var(--night)}
 .row .v .down{color:var(--down)}
+.featured{margin-bottom:var(--s-4);border-color:var(--night)}
+.decide{margin:0;padding-left:1.2em;display:grid;gap:var(--s-2)}

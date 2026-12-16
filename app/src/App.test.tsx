@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import data from './data/scorecard.json'
-import { Screen, SlotTable, isHomeLate, ruleBanner } from './App'
+import { Screen, SlotTable, featured, isHomeLate, ruleBanner } from './App'
 
 describe('저장본 화면', () => {
   const place = data.places[0]
@@ -156,5 +156,51 @@ describe('장소 고르기', () => {
       expect(cells.map(cell => cell.split('</a>')[0].match(/<small[^>]*>(.*?)<\/small>/)?.[1]))
         .toEqual(expected.map(status => labels[status]))
     }
+  })
+})
+
+describe('첫 화면 다시 보는 밤', () => {
+  const p = data.places.find(p => p.code === featured.code)!
+  const n = p.nights.find(n => n.date === featured.date)!
+  it('가장 최근 밤 첫 화면에 그 밤 숫자와 링크를 자료에서 읽어 보인다', () => {
+    const html = render('#/')
+    expect(html).toContain('다시 보는 밤 · 12월 12일 토요일')
+    expect(html).toContain('앞선 같은 요일 밤 ' + n.metrics.population.nights + '번과 비교해 <b>' + n.metrics.population.ratio + '배</b>였어요')
+    expect(html).toContain('행사 덕인지는 이 숫자만으로 알 수 없어요')
+    expect(html).toContain('href="#/place/' + featured.code + '?night=20261212"')
+    expect(html).toContain('href="#/?night=20261212"')
+  })
+  it('늦은 자료 알림이 카드보다 위에 있다', () => {
+    vi.useFakeTimers(); vi.setSystemTime(new Date('2099-01-01T00:00:00Z'))
+    const html = render('#/'); vi.useRealTimers()
+    expect(html.indexOf('전날 밤 자료가 아직 안 들어왔어요')).toBeGreaterThan(-1)
+    expect(html.indexOf('전날 밤 자료가 아직 안 들어왔어요')).toBeLessThan(html.indexOf('다시 보는 밤 · '))
+  })
+  it('다른 밤을 다시 볼 때는 띄우지 않는다', () => {
+    expect(render('#/?night=20261212')).not.toContain('행사 덕인지는 이 숫자만으로 알 수 없어요')
+  })
+})
+
+describe('첫 화면이 바로 답하는 것', () => {
+  const html = render('#/')
+  it('지도와 다른 점: 지난 값이 남지 않아 모은 날부터 비교', () => {
+    const [, m, d] = data.meta.first.slice(0, 10).split('-').map(Number)
+    expect(html).toContain('지난 값은 남기지 않아요. 그래서 ' + m + '월 ' + d + '일부터 30분마다 모아')
+  })
+  it('원인을 몰라도 정하는 것 세 가지와 가리는 방법', () => {
+    expect(html).toContain('이 성적표로 정하는 것')
+    expect(html.match(/<ul class="decide">(.*?)<\/ul>/)![1].match(/<li>/g)!.length).toBe(3)
+    expect(html).toContain('행사 덕인지는 이 화면만으로 가릴 수 없어요')
+  })
+})
+
+describe('첫 화면 빈 후보 칸과 옆 골목 입구', () => {
+  const html = render('#/')
+  it('후보가 한 번도 없었으면 모은 밤 수와 함께 그렇게 말한다', () => {
+    const ever = data.places.some(p => p.nights.some(n => n.label === '사람만 온 밤(다음 행사 후보)'))
+    if (!ever) expect(html).toContain('모은 ' + data.meta.nights + '밤 동안 기본 기준으로는 아직 없었어요')
+  })
+  it('옆 골목 버튼이 다시 보는 밤 카드보다 위에 있다', () => {
+    expect(html.indexOf('행사 끝난 뒤 갈 만한 옆 골목 보기')).toBeLessThan(html.indexOf('다시 보는 밤 · '))
   })
 })
