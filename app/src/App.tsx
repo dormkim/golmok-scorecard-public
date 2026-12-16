@@ -220,7 +220,7 @@ function About() {
     <Panel><h2>언제, 얼마나 모았나</h2><p className="big">{places[0].nights.length}밤 · {places.length}곳</p><p>{data.meta.first} ~ {data.meta.last}(서울 시각)</p>
     <p>밤 10시~새벽 1시에 30분마다 받는 사람 수 가운데 못 받은 것 {data.meta.missing}번 ({data.meta.missingPercent}%)</p></Panel></div><div><Panel><h2>이 숫자로 말할 수 없는 것 세 가지</h2><ol>
     <li>카드 결제는 매출액이 아니에요. 한 카드사의 건수예요.</li><li>30분마다 본 카드 결제 건수로 밤 전체 거래량을 알 수는 없어요.</li>
-    <li>견줄 밤이 아직 적어요. {thresholdText}</li></ol><p>사람 수는 서울시 추정 범위의 가운데 값이에요.</p></Panel>
+    <li>비교할 같은 요일 밤이 아직 적어요. {thresholdText}</li></ol><p>사람 수는 서울시 추정 범위의 가운데 값이에요.</p></Panel>
     <Panel><h2>미리 한 것과 현장에서 한 것</h2><p>미리 모은 자료로 성적표를 만들었어요. 현장 안내 기록은 이 기기에 저장해요.</p><a className="btn" href={typeof window === "undefined" ? "index.html" : window.location.href.split("#")[0]} download="골목-성적표.html">저장본 내려받기</a></Panel></div></div>
 }
 export function Screen({hash}: {hash:string}) {
