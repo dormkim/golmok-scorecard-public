@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="골목 성적표">
+  <title>골목 성적표</title>
+  <!-- 정사각 아이콘·파비콘. 남색 판 위에 밝힌 세 원, 가운데 남색 점(흰 테). 판이 있어 밝은 바탕·어두운 바탕 모두 읽힘 -->
+  <rect x="0" y="0" width="64" height="64" rx="14" fill="#1b2f57"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.25" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="1.5"/>
+  <g transform="translate(32 32) scale(.86) translate(-32 -32.4)">
+  <g id="sym">
+    <circle cx="32" cy="23.1" r="13.7" fill="#4a78c2" fill-opacity=".28" stroke="#7ea3e0" stroke-width="3"/>
+    <circle cx="21.7" cy="40.9" r="13.7" fill="#d08a3a" fill-opacity=".28" stroke="#e8a75c" stroke-width="3"/>
+    <circle cx="42.3" cy="40.9" r="13.7" fill="#4f9a6a" fill-opacity=".28" stroke="#7cc497" stroke-width="3"/>
+    <circle cx="32" cy="35" r="6" fill="#1b2f57" stroke="#ffffff" stroke-width="2.2"/>
+  </g>
+  </g>
+</svg>

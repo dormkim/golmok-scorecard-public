@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 264 64" width="264" height="64" role="img" aria-label="골목 성적표">
+  <title>골목 성적표</title>
+  <!-- 밝은 바탕용 가로형. 세 원 = 서울시·자치구(파랑), 상인회(주황), 기업·금융(초록). 가운데 남색 점 = 셋을 잇는 골목 성적표. 어두운 바탕은 logo-dark.svg -->
+  <g id="sym">
+    <circle cx="32" cy="23.1" r="13.7" fill="#4a78c2" fill-opacity=".18" stroke="#4a78c2" stroke-width="2.4"/>
+    <circle cx="21.7" cy="40.9" r="13.7" fill="#d08a3a" fill-opacity=".18" stroke="#b8742a" stroke-width="2.4"/>
+    <circle cx="42.3" cy="40.9" r="13.7" fill="#4f9a6a" fill-opacity=".18" stroke="#4f9a6a" stroke-width="2.4"/>
+    <circle cx="32" cy="35" r="6" fill="#1b2f57" stroke="#ffffff" stroke-width="2.2"/>
+  </g>
+  <text x="74" y="43.5" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="30" font-weight="800" letter-spacing="-0.5" fill="#1b2f57">골목 성적표</text>
+</svg>

@@ -79,7 +79,7 @@ class ScoreTests(unittest.TestCase):
         people = night_metric(day, [13]*7, history)["status"]
         for count in range(8):
             payment = night_metric(day, [13]*count + [None]*(7-count), history)["status"]
-            self.assertEqual(night_label(people, payment, True) == "사람과 결제가 함께 남은 밤", count >= 4)
+            self.assertEqual(night_label(people, payment, True) == "사람과 결제가 함께 늘어난 밤", count >= 4)
 
     def test_boundaries(self):
         for value, label in [(82,"내림"), (83,"내림"), (84,"비슷"), (100,"비슷"), (119,"비슷"), (120,"오름"), (121,"오름"), (130,"오름")]:
@@ -106,7 +106,7 @@ class ScoreTests(unittest.TestCase):
     def test_night_labels(self):
         from prep.score import night_label
         cases = [
-            ("오름", "오름", True, "사람과 결제가 함께 남은 밤"),
+            ("오름", "오름", True, "사람과 결제가 함께 늘어난 밤"),
             ("오름", "비슷", True, "사람만 온 밤(다음 행사 후보)"),
             ("오름", "내림", True, "사람만 온 밤(다음 행사 후보)"),
             ("비슷", "오름", True, "사람 비슷 · 결제 오름"),
@@ -138,3 +138,52 @@ class ScoreTests(unittest.TestCase):
                 self.assertEqual(payment["count"], observed)
                 if observed >= 4 and payment["used"] < 4:
                     self.assertNotEqual(night["label"], "사람만 온 밤(다음 행사 후보)")
+
+
+class AlldayTest(unittest.TestCase):
+    def test_mode_ties_go_busier_and_weekday_is_calendar(self):
+        from datetime import datetime
+        from prep.allday import COMMERCE, allday, mode
+        self.assertEqual(mode(["한산한", "바쁜"], COMMERCE), ("바쁜", 1))
+        self.assertEqual(mode(["", None], COMMERCE), (None, 0))
+
+        class Snap:
+            population = {("P", datetime(2026, 12, 12, 22, 0)): (0, 100.0, "여유"),
+                          ("P", datetime(2026, 12, 13, 0, 0)): (0, 50.0, "보통")}
+            commerce = {("P", datetime(2026, 12, 12, 22, 0)): "바쁜"}
+        out = allday(Snap())
+        self.assertEqual(out["P"]["6"]["22:00"], [100.0, 1, "여유", 1, 1, "바쁜", 1, 1])   # 12/12 토요일
+        self.assertEqual(out["P"]["0"]["00:00"][:3], [50.0, 1, "보통"])                    # 자정 넘으면 일요일
+
+
+class WeatherTest(unittest.TestCase):
+    def test_night_weather_counts_wet_slots_and_range(self):
+        from datetime import date
+        from prep.nights import Snapshot
+        rows = []
+        for i, (t, temp, pr) in enumerate([("22:00", "3.0", "-"), ("22:30", "2.5", "~1mm"), ("23:00", "2.0", "1.0mm"), ("23:30", "", "-")]):
+            rows.append(dict(day="20261212", file=f"f{i}", place="P", file_ts=f"20261212_{t.replace(':','')}", parse="ok", area_nm="가",
+                             ppltn_time="", pmin="", pmax="", congest="", cmrcl_time="", pay_cnt="", cmrcl_lvl="",
+                             weather_time=f"2026-12-12 {t}", temp=temp, precip=pr))
+        s = Snapshot(rows)
+        self.assertEqual(s.night_weather("P", date(2026, 12, 12)), dict(seen=4, wet=2, low=2.0, high=3.0))
+        self.assertIsNone(s.night_weather("P", date(2026, 12, 13)))
+
+    def test_slot_is_wet_if_any_observation_in_it_is_wet(self):
+        from datetime import date
+        from prep.nights import Snapshot
+        rows = [dict(day="20261212", file=f"f{i}", place="P", file_ts=f"20261212_{t.replace(':','')}", parse="ok", area_nm="가",
+                     ppltn_time="", pmin="", pmax="", congest="", cmrcl_time="", pay_cnt="", cmrcl_lvl="",
+                     weather_time=f"2026-12-12 {t}", temp=temp, precip=pr)
+                for i, (t, temp, pr) in enumerate([("23:30", "4.0", "~1mm"), ("23:50", "1.0", "-")])]
+        s = Snapshot(rows)
+        self.assertEqual(s.night_weather("P", date(2026, 12, 12)), dict(seen=1, wet=1, low=1.0, high=4.0))
+
+    def test_weather_slots_are_floored_to_half_hour(self):
+        from datetime import date
+        from prep.nights import Snapshot
+        rows = [dict(day="20261212", file="f0", place="P", file_ts="20261212_2220", parse="ok", area_nm="가",
+                     ppltn_time="", pmin="", pmax="", congest="", cmrcl_time="", pay_cnt="", cmrcl_lvl="",
+                     weather_time="2026-12-12 22:20", temp="3.0", precip="-")]
+        s = Snapshot(rows)
+        self.assertEqual(s.night_weather("P", date(2026, 12, 12)), dict(seen=1, wet=0, low=3.0, high=3.0))

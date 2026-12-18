@@ -1,7 +1,7 @@
 import data from './data/scorecard.json'
 
 type Metric = 'population' | 'payment'
-type NightValues = {date: string; slots: readonly Record<Metric, number | string | null>[]}
+export type NightValues = {date: string; slots: readonly Record<Metric, number | string | null>[]}
 type Settings = {down: number; up: number; limit: 1 | 2 | 3}
 export const defaults: Settings = {down: data.meta.thresholds[0], up: data.meta.thresholds[1], limit:3}
 const numeric = (v: unknown): v is number => typeof v === 'number'
@@ -23,8 +23,9 @@ export function shownRatio(raw: number, low: number, high: number) {
 
 function metric(night: NightValues, history: NightValues[], key: Metric, settings: Settings) {
   const minimum = Math.min(2, settings.limit)
-  const eligible = history.map(n => n.slots.map(s => s[key]))
-    .filter(values => values.filter(numeric).length >= 4).slice(0, settings.limit)
+  const compared = history.filter(n => n.slots.filter(s => numeric(s[key])).length >= 4)
+    .slice(0, settings.limit)
+  const eligible = compared.map(n => n.slots.map(s => s[key]))
   const baseline = night.slots.map((_, i) => {
     const values = eligible.map(row => row[i]).filter(numeric).sort((a,b) => a-b)
     if (values.length < minimum) return null
@@ -38,6 +39,7 @@ function metric(night: NightValues, history: NightValues[], key: Metric, setting
     return numeric(v) && base !== null ? [[v, base]] : []
   })
   const reference = pairs.reduce((sum,p) => sum + p[1], 0)
+  const total = pairs.reduce((sum,p) => sum + p[0], 0)
   let ratio: number | null = null
   let status: string
   if (key === 'payment' && values.every(v => v === '결제 자료 없음')) status = '결제 자료 없음'
@@ -46,12 +48,12 @@ function metric(night: NightValues, history: NightValues[], key: Metric, setting
   else if (pairs.length < 4) status = '비교할 값 부족'
   else if (reference === 0) status = '기준이 0이라 비교 불가'
   else {
-    const raw = pairs.reduce((sum,p) => sum + p[0], 0) / reference
+    const raw = total / reference
     // 판정은 반올림 전 값으로 한다(12/16, prep/score.py compare와 같은 규칙).
     status = raw >= settings.up ? '오름' : raw <= settings.down ? '내림' : '비슷'
     ratio = shownRatio(raw, settings.down, settings.up)
   }
-  return {baseline, nights:eligible.length, count, used:pairs.length, ratio, status}
+  return {compared, total, reference, minimum, score:{baseline, nights:eligible.length, count, used:pairs.length, ratio, status}}
 }
 
 function label(people: string, pay: string) {
@@ -60,15 +62,22 @@ function label(people: string, pay: string) {
   if (pay.startsWith('판단 보류')) return '결제 ' + pay
   if ([people,pay].includes('비교할 밤 부족')) return '비교할 밤 부족'
   if (people === '오름' && ['비슷','내림'].includes(pay)) return '사람만 온 밤(다음 행사 후보)'
-  if (people === '오름' && pay === '오름') return '사람과 결제가 함께 남은 밤'
+  if (people === '오름' && pay === '오름') return '사람과 결제가 함께 늘어난 밤'
   return `사람 ${people} · 결제 ${pay}`
 }
 
-export function rejudge(night: NightValues, nights: readonly NightValues[], settings: Settings) {
+export function scoringSteps(night: NightValues, nights: readonly NightValues[], settings: Settings) {
   const weekday = new Date(night.date).getUTCDay()
   const history = nights.filter(n => n.date < night.date && new Date(n.date).getUTCDay() === weekday)
     .sort((a,b) => b.date.localeCompare(a.date))
   const population = metric(night, history, 'population', settings)
   const payment = metric(night, history, 'payment', settings)
+  return {population,payment}
+}
+
+export function rejudge(night: NightValues, nights: readonly NightValues[], settings: Settings) {
+  const steps = scoringSteps(night,nights,settings)
+  const population = steps.population.score
+  const payment = steps.payment.score
   return {metrics:{population,payment}, label:label(population.status,payment.status)}
 }

@@ -5,6 +5,7 @@ from .nights import DAY, ROOT, Snapshot, read_rows, times
 from .score import RULES, forecast_slots, night_metric, night_label, thresholds
 from .guide import guide_data
 from .culture import culture_data
+from .allday import allday
 
 
 def build(snap):
@@ -28,6 +29,8 @@ def build(snap):
             for metric in history:
                 values = [s[metric] if isinstance(s[metric], (float, int)) else None for s in slots]
                 metrics[metric] = night_metric(day, values, history[metric])
+            compared = metrics["population"].pop("days")  # 날씨 맥락용: 사람 수 비교에 쓴 앞선 같은 요일 밤
+            metrics["payment"].pop("days")
             people = metrics["population"]["status"]
             payment = metrics["payment"]
             covered = code in snap.payment_places
@@ -41,7 +44,8 @@ def build(snap):
                               if p["actual"] and p[method] is not None]
                 averages.append(round(mean(deviations), 2) if deviations else None)
             nights.append(dict(date=day.isoformat(), slots=slots, metrics=metrics, label=label,
-                               forecast=predictions, error=averages))
+                               forecast=predictions, error=averages, weather=snap.night_weather(code, day),
+                               compared=compared))
         places.append(dict(code=code, name=name, nights=nights[::-1]))
     source = "서울 열린데이터광장 서울시 실시간 도시데이터"
     limit = "결제는 한 카드사 건수라 매출액이 아닙니다."
@@ -53,7 +57,8 @@ def build(snap):
                           populationDiscarded=snap.population_discarded, paymentDuplicates=snap.payment_duplicates,
                           paymentLate=snap.payment_late, labels=RULES["labels"], skipped=snap.skipped, source=source, limit=limit,
                           citation=f"출처 {source} · {first:%Y.%m.%d} ~ {last:%Y.%m.%d} · "
-                                   f"30분 간격 · {len(places)}곳 · {limit}"), places=places)
+                                   f"30분 간격 · {len(places)}곳 · {limit}"), places=places,
+                allday=allday(snap))
 
 
 if __name__ == "__main__":

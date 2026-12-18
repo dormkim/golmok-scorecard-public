@@ -14,7 +14,7 @@ it('공식 문턱으로 모든 장소·밤의 기준선, 비교 횟수, 배수, 
   const fixed = nights.filter(n => n.date <= '2026-12-13')
   expect(fixed.length).toBe(480)
   expect(fixed.filter(n => n.metrics.population.status === '오름')).toHaveLength(7)
-  const together = fixed.filter(n => n.label === '사람과 결제가 함께 남은 밤')
+  const together = fixed.filter(n => n.label === '사람과 결제가 함께 늘어난 밤')
   expect(together).toHaveLength(2)
   expect(together.map(n => [n.date, n.metrics.population.ratio, n.metrics.payment.ratio])).toEqual(
     expect.arrayContaining([[1.56,1.47],[1.30,1.54]].map(pair => ['2026-12-12', ...pair])))

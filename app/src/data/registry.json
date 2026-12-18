@@ -1,0 +1,11 @@
+[
+  {"place": "잠실역", "name": "예시 가게 A", "industry": "카페", "position": "입구", "closing": ["22:00", "22:00", "22:00", "22:00", "22:00", "22:00", "22:00"], "menu": {"아메리카노": 4000}, "foreign": true, "card": true, "consent": "골목·영업시간 공개"},
+  {"place": "잠실역", "name": "예시 가게 B", "industry": "분식", "position": "중간", "closing": ["22:00", "22:00", "22:00", "22:00", "22:00", "22:00", "22:00"], "menu": {"떡볶이": 5000}, "foreign": false, "card": true, "consent": "골목·영업시간 공개"},
+  {"place": "잠실역", "name": "예시 가게 C", "industry": "제과점", "position": "끝", "closing": ["22:00", "22:00", "22:00", "22:00", "22:00", "22:00", "22:00"], "menu": {"소금빵": 3000}, "foreign": true, "card": true, "consent": "골목·영업시간 공개"},
+  {"place": "홍대 관광특구", "name": "예시 가게 D", "industry": "카페", "position": "입구", "closing": ["22:00", "22:00", "22:00", "22:00", "22:00", "22:00", "22:00"], "menu": {"아메리카노": 4000}, "foreign": true, "card": true, "consent": "골목·영업시간 공개"},
+  {"place": "홍대 관광특구", "name": "예시 가게 E", "industry": "분식", "position": "중간", "closing": ["22:00", "22:00", "22:00", "22:00", "22:00", "22:00", "22:00"], "menu": {"떡볶이": 5000}, "foreign": false, "card": true, "consent": "골목·영업시간 공개"},
+  {"place": "홍대 관광특구", "name": "예시 가게 F", "industry": "제과점", "position": "끝", "closing": ["22:00", "22:00", "22:00", "22:00", "22:00", "22:00", "22:00"], "menu": {"소금빵": 3000}, "foreign": true, "card": true, "consent": "골목·영업시간 공개"},
+  {"place": "성수카페거리", "name": "예시 가게 G", "industry": "카페", "position": "입구", "closing": ["22:00", "22:00", "22:00", "22:00", "22:00", "22:00", "22:00"], "menu": {"아메리카노": 4000}, "foreign": true, "card": true, "consent": "골목·영업시간 공개"},
+  {"place": "성수카페거리", "name": "예시 가게 H", "industry": "분식", "position": "중간", "closing": ["22:00", "22:00", "22:00", "22:00", "22:00", "22:00", "22:00"], "menu": {"떡볶이": 5000}, "foreign": false, "card": true, "consent": "골목·영업시간 공개"},
+  {"place": "성수카페거리", "name": "예시 가게 I", "industry": "제과점", "position": "끝", "closing": ["22:00", "22:00", "22:00", "22:00", "22:00", "22:00", "22:00"], "menu": {"소금빵": 3000}, "foreign": true, "card": true, "consent": "골목·영업시간 공개"}
+]

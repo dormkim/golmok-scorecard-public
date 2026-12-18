@@ -9,10 +9,15 @@ MIN_NIGHTS, MAX_NIGHTS = 2, 3
 RULES = json.loads((ROOT / "prep/rules.json").read_text(encoding="utf-8"))
 
 
+def compared_days(day, history):
+    """비교에 쓰는 앞선 같은 요일 밤(값 4개 이상, 최근 것부터 MAX_NIGHTS개)의 날짜."""
+    return [d for d, values in sorted(history.items(), reverse=True)
+            if d < day and d.weekday() == day.weekday()
+            and sum(v is not None for v in values) >= 4][:MAX_NIGHTS]
+
+
 def baseline(day, history):
-    eligible = [values for d, values in sorted(history.items(), reverse=True)
-                if d < day and d.weekday() == day.weekday()
-                and sum(v is not None for v in values) >= 4][:MAX_NIGHTS]
+    eligible = [history[d] for d in compared_days(day, history)]
     result = []
     for i in range(7):
         values = [night[i] for night in eligible if night[i] is not None]
@@ -58,12 +63,13 @@ def night_label(people, pay, covered):
     if people == "오름" and pay in ("비슷", "내림"):
         return "사람만 온 밤(다음 행사 후보)"
     if people == pay == "오름":
-        return "사람과 결제가 함께 남은 밤"
+        return "사람과 결제가 함께 늘어난 밤"
     return f"사람 {people} · 결제 {pay}"
 
 
 def night_metric(day, values, history):
     expected, nights = baseline(day, history)
+    days = [d.isoformat() for d in compared_days(day, history)]
     pairs = [(a, b) for a, b in zip(values, expected) if a is not None and b is not None]
     count = sum(v is not None for v in values)
     if count < 4:
@@ -75,7 +81,7 @@ def night_metric(day, values, history):
     else:
         ratio, status = compare(sum(a for a, _ in pairs), sum(b for _, b in pairs))
     history[day] = values
-    return dict(baseline=expected, nights=nights, count=count, used=len(pairs), ratio=ratio, status=status)
+    return dict(baseline=expected, nights=nights, count=count, used=len(pairs), ratio=ratio, status=status, days=days)
 
 
 def forecast(snap, place, target):
